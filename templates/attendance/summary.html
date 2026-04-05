@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block title %}Attendance Summary - HR Software{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex justify-between items-center">
+    <h1 class="text-3xl font-bold text-gray-800">
+        <i class="fas fa-chart-bar mr-2 text-blue-600"></i>Attendance Summary Report
+    </h1>
+    <div class="text-right">
+        <p class="text-sm text-gray-600">Working Days in Month: <span class="font-bold">{{ working_days }}</span></p>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="bg-white shadow-md rounded-lg p-6 mb-6">
+    <form method="GET" action="{{ url_for('attendance_summary') }}" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Month & Year</label>
+            <input type="month" name="month_year" value="{{ month_year[:4] + '-' + month_year[5:7] if month_year else '' }}"
+                   class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Department</label>
+            <select name="department_id" class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="">All Departments</option>
+                {% for dept in departments %}
+                <option value="{{ dept.id }}" {% if department_filter|string == dept.id|string %}selected{% endif %}>{{ dept.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="flex items-end">
+            <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 mr-2">
+                <i class="fas fa-search mr-2"></i>Generate Report
+            </button>
+            <a href="{{ url_for('attendance_list') }}" class="px-4 py-2 border border-gray-300 rounded text-gray-700 hover:bg-gray-100">
+                <i class="fas fa-list mr-2"></i>Detailed View
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Summary Statistics -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+    <div class="bg-white shadow-md rounded-lg p-4 border-l-4 border-blue-500">
+        <label class="text-sm text-gray-600">Total Employees</label>
+        <p class="text-2xl font-bold text-gray-800">{{ summaries|length }}</p>
+    </div>
+    <div class="bg-white shadow-md rounded-lg p-4 border-l-4 border-green-500">
+        <label class="text-sm text-gray-600">Average Attendance %</label>
+        <p class="text-2xl font-bold text-green-600">
+            {{ (summaries|sum(attribute='attendance_percentage') / summaries|length)|round(2) if summaries else 0 }}%
+        </p>
+    </div>
+    <div class="bg-white shadow-md rounded-lg p-4 border-l-4 border-yellow-500">
+        <label class="text-sm text-gray-600">Total Work Hours</label>
+        <p class="text-2xl font-bold text-yellow-600">{{ summaries|sum(attribute='total_hours')|round(2) }}</p>
+    </div>
+    <div class="bg-white shadow-md rounded-lg p-4 border-l-4 border-purple-500">
+        <label class="text-sm text-gray-600">Total Absent Days</label>
+        <p class="text-2xl font-bold text-purple-600">{{ summaries|sum(attribute='absent_days') }}</p>
+    </div>
+</div>
+
+<!-- Employee-wise Summary Table -->
+<div class="bg-white shadow-md rounded-lg overflow-hidden">
+    <div class="p-4 border-b bg-gray-50">
+        <h2 class="text-lg font-bold text-gray-800">Employee-wise Attendance Summary - {{ month_year }}</h2>
+    </div>
+    
+    <div class="overflow-x-auto">
+        <table class="min-w-full">
+            <thead class="bg-gray-100">
+                <tr>
+                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">S.No</th>
+                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Employee Code</th>
+                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Employee Name</th>
+                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Department</th>
+                    <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Present</th>
+                    <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">WFH</th>
+                    <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Half Day</th>
+                    <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Absent</th>
+                    <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Total Present</th>
+                    <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Work Hours</th>
+                    <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Attendance %</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+                {% for summary in summaries %}
+                <tr class="hover:bg-gray-50 {% if summary.attendance_percentage < 75 %}bg-red-50{% endif %}">
+                    <td class="px-4 py-3 text-sm">{{ loop.index }}</td>
+                    <td class="px-4 py-3 text-sm font-medium">{{ summary.employee.employee_code }}</td>
+                    <td class="px-4 py-3 text-sm">
+                        <a href="{{ url_for('employee_detail', id=summary.employee.id) }}" class="text-blue-600 hover:underline">
+                            {{ summary.employee.employee_name }}
+                        </a>
+                    </td>
+                    <td class="px-4 py-3 text-sm">{{ summary.employee.department.name if summary.employee.department else '-' }}</td>
+                    <td class="px-4 py-3 text-sm text-center">
+                        <span class="px-2 py-1 rounded text-xs bg-green-100 text-green-800">{{ summary.present_days }}</span>
+                    </td>
+                    <td class="px-4 py-3 text-sm text-center">
+                        <span class="px-2 py-1 rounded text-xs bg-blue-100 text-blue-800">{{ summary.wfh_days }}</span>
+                    </td>
+                    <td class="px-4 py-3 text-sm text-center">
+                        <span class="px-2 py-1 rounded text-xs bg-yellow-100 text-yellow-800">{{ summary.half_days }}</span>
+                    </td>
+                    <td class="px-4 py-3 text-sm text-center">
+                        <span class="px-2 py-1 rounded text-xs {% if summary.absent_days > 0 %}bg-red-100 text-red-800{% else %}bg-gray-100 text-gray-800{% endif %}">
+                            {{ summary.absent_days }}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3 text-sm text-center font-semibold">{{ summary.total_present }}</td>
+                    <td class="px-4 py-3 text-sm text-center">{{ summary.total_hours }}</td>
+                    <td class="px-4 py-3 text-sm text-center">
+                        <span class="px-2 py-1 rounded text-xs font-bold
+                            {% if summary.attendance_percentage >= 90 %}bg-green-100 text-green-800
+                            {% elif summary.attendance_percentage >= 75 %}bg-blue-100 text-blue-800
+                            {% else %}bg-red-100 text-red-800{% endif %}">
+                            {{ summary.attendance_percentage }}%
+                        </span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="11" class="px-4 py-8 text-center text-gray-500">
+                        <i class="fas fa-inbox text-4xl mb-2"></i>
+                        <p>No attendance data found for the selected period.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Legend -->
+<div class="mt-4 bg-white shadow-md rounded-lg p-4">
+    <h4 class="text-sm font-bold text-gray-700 mb-2">Legend:</h4>
+    <div class="flex flex-wrap gap-4 text-xs">
+        <span class="px-2 py-1 rounded bg-green-100 text-green-800">≥90% Excellent</span>
+        <span class="px-2 py-1 rounded bg-blue-100 text-blue-800">75-89% Good</span>
+        <span class="px-2 py-1 rounded bg-red-100 text-red-800"><75% Needs Improvement</span>
+        <span class="px-2 py-1 rounded bg-gray-100 text-gray-800">Red Row = Below 75%</span>
+    </div>
+</div>
+
+{% endblock %}

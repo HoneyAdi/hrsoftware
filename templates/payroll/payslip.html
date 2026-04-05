@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+
+{% block title %}Payslip - HR Software{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex justify-between items-center">
+    <h1 class="text-3xl font-bold text-gray-800">Payslip</h1>
+    <div class="space-x-2">
+        <button onclick="window.print()" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+            <i class="fas fa-print mr-2"></i>Print
+        </button>
+        <a href="{{ url_for('payroll_list') }}" class="bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700">
+            <i class="fas fa-arrow-left mr-2"></i>Back
+        </a>
+    </div>
+</div>
+
+<div class="bg-white shadow-lg rounded-lg p-8 max-w-4xl mx-auto border-t-4 border-blue-600">
+    <!-- Header -->
+    <div class="text-center border-b pb-6 mb-6">
+        <h1 class="text-3xl font-bold text-gray-800">PAYSLIP</h1>
+        <p class="text-gray-600 mt-2">Month: {{ payroll.month_year }}</p>
+    </div>
+    
+    <!-- Employee Info -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+        <div>
+            <h3 class="font-bold text-gray-800 mb-3">Employee Details</h3>
+            <table class="w-full text-sm">
+                <tr>
+                    <td class="py-1 text-gray-600">Name:</td>
+                    <td class="py-1 font-medium">{{ payroll.employee.employee_name }}</td>
+                </tr>
+                <tr>
+                    <td class="py-1 text-gray-600">Employee Code:</td>
+                    <td class="py-1 font-medium">{{ payroll.employee.employee_code }}</td>
+                </tr>
+                <tr>
+                    <td class="py-1 text-gray-600">Designation:</td>
+                    <td class="py-1 font-medium">{{ payroll.employee.designation or '-' }}</td>
+                </tr>
+                <tr>
+                    <td class="py-1 text-gray-600">Department:</td>
+                    <td class="py-1 font-medium">{{ payroll.employee.department.name if payroll.employee.department else '-' }}</td>
+                </tr>
+            </table>
+        </div>
+        <div>
+            <h3 class="font-bold text-gray-800 mb-3">Bank Details</h3>
+            <table class="w-full text-sm">
+                <tr>
+                    <td class="py-1 text-gray-600">Bank Name:</td>
+                    <td class="py-1 font-medium">{{ payroll.employee.bank_name or '-' }}</td>
+                </tr>
+                <tr>
+                    <td class="py-1 text-gray-600">Account No:</td>
+                    <td class="py-1 font-medium">{{ payroll.employee.bank_account_no or '-' }}</td>
+                </tr>
+                <tr>
+                    <td class="py-1 text-gray-600">IFSC Code:</td>
+                    <td class="py-1 font-medium">{{ payroll.employee.ifsc_code or '-' }}</td>
+                </tr>
+                <tr>
+                    <td class="py-1 text-gray-600">UAN:</td>
+                    <td class="py-1 font-medium">{{ payroll.employee.uan_number or '-' }}</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Attendance Info -->
+    <div class="bg-gray-50 p-4 rounded mb-6">
+        <h3 class="font-bold text-gray-800 mb-2">Attendance Summary</h3>
+        <div class="grid grid-cols-3 gap-4 text-center">
+            <div>
+                <p class="text-gray-600 text-sm">Working Days</p>
+                <p class="text-xl font-bold">{{ payroll.working_days }}</p>
+            </div>
+            <div>
+                <p class="text-gray-600 text-sm">Present Days</p>
+                <p class="text-xl font-bold text-green-600">{{ payroll.present_days }}</p>
+            </div>
+            <div>
+                <p class="text-gray-600 text-sm">Leave Days</p>
+                <p class="text-xl font-bold text-yellow-600">{{ payroll.leave_days }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Salary Breakdown -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+        <!-- Earnings -->
+        <div>
+            <h3 class="font-bold text-green-700 mb-3 border-b pb-2">Earnings</h3>
+            <table class="w-full">
+                <tr class="border-b">
+                    <td class="py-2">Basic Salary</td>
+                    <td class="py-2 text-right">₹{{ "%.2f"|format(payroll.basic_salary) }}</td>
+                </tr>
+                <tr class="border-b">
+                    <td class="py-2">HRA</td>
+                    <td class="py-2 text-right">₹{{ "%.2f"|format(payroll.hra) }}</td>
+                </tr>
+                <tr class="border-b">
+                    <td class="py-2">Conveyance</td>
+                    <td class="py-2 text-right">₹{{ "%.2f"|format(payroll.conveyance) }}</td>
+                </tr>
+                <tr class="border-b">
+                    <td class="py-2">Special Allowance</td>
+                    <td class="py-2 text-right">₹{{ "%.2f"|format(payroll.special_allowance) }}</td>
+                </tr>
+                <tr class="border-b">
+                    <td class="py-2">Misc Allowance</td>
+                    <td class="py-2 text-right">₹{{ "%.2f"|format(payroll.misc_allowance) }}</td>
+                </tr>
+                <tr class="bg-green-50 font-bold">
+                    <td class="py-3">Total Earnings (Gross)</td>
+                    <td class="py-3 text-right">₹{{ "%.2f"|format(payroll.gross_salary) }}</td>
+                </tr>
+            </table>
+        </div>
+        
+        <!-- Deductions -->
+        <div>
+            <h3 class="font-bold text-red-700 mb-3 border-b pb-2">Deductions</h3>
+            <table class="w-full">
+                <tr class="border-b">
+                    <td class="py-2">ESI (0.75% of Gross)</td>
+                    <td class="py-2 text-right">₹{{ "%.2f"|format(payroll.esi_deduction) }}</td>
+                </tr>
+                <tr class="border-b">
+                    <td class="py-2">PF (12% of Basic)</td>
+                    <td class="py-2 text-right">₹{{ "%.2f"|format(payroll.pf_deduction) }}</td>
+                </tr>
+                <tr class="border-b">
+                    <td class="py-2">LWF (0.02% of Gross, Max ₹34)</td>
+                    <td class="py-2 text-right">₹{{ "%.2f"|format(payroll.lwf_deduction) }}</td>
+                </tr>
+                {% if payroll.tds_deduction > 0 %}
+                <tr class="border-b">
+                    <td class="py-2">TDS</td>
+                    <td class="py-2 text-right">₹{{ "%.2f"|format(payroll.tds_deduction) }}</td>
+                </tr>
+                {% endif %}
+                {% if payroll.advance_deduction > 0 %}
+                <tr class="border-b">
+                    <td class="py-2">Advance</td>
+                    <td class="py-2 text-right">₹{{ "%.2f"|format(payroll.advance_deduction) }}</td>
+                </tr>
+                {% endif %}
+                {% if payroll.misc_deduction > 0 %}
+                <tr class="border-b">
+                    <td class="py-2">Misc Deduction</td>
+                    <td class="py-2 text-right">₹{{ "%.2f"|format(payroll.misc_deduction) }}</td>
+                </tr>
+                {% endif %}
+                <tr class="bg-red-50 font-bold">
+                    <td class="py-3">Total Deductions</td>
+                    <td class="py-3 text-right">₹{{ "%.2f"|format(payroll.total_deductions) }}</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Net Salary -->
+    <div class="bg-blue-50 border-2 border-blue-200 p-6 rounded text-center">
+        <p class="text-gray-600 mb-1">Net Payable Amount</p>
+        <p class="text-4xl font-bold text-blue-800">₹{{ "%.2f"|format(payroll.net_salary) }}</p>
+        <p class="text-gray-500 text-sm mt-2">({{ payroll.net_salary|int }} Rupees {{ ((payroll.net_salary - payroll.net_salary|int) * 100)|int }} Paise Only)</p>
+    </div>
+    
+    <!-- Footer -->
+    <div class="mt-8 pt-6 border-t text-center text-gray-500 text-sm">
+        <p>This is a computer-generated payslip and does not require a signature.</p>
+        <p>Generated on: {{ payroll.generated_at.strftime('%d-%m-%Y %H:%M') }}</p>
+    </div>
+</div>
+{% endblock %}

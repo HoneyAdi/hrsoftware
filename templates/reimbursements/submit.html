@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}Submit Reimbursement - HR Software{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold">Submit Reimbursement Request</h1>
+        <a href="{{ url_for('reimbursements_list') }}" class="text-blue-600 hover:underline">
+            <i class="fas fa-arrow-left mr-2"></i>Back to List
+        </a>
+    </div>
+
+    <div class="bg-white shadow-md rounded-lg p-6">
+        <form method="POST" action="{{ url_for('reimbursement_submit') }}" enctype="multipart/form-data" class="space-y-6">
+            
+            <!-- Category -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    Expense Category <span class="text-red-500">*</span>
+                </label>
+                <select name="category" required class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="">Select Category</option>
+                    <option value="travel">Travel</option>
+                    <option value="food">Food</option>
+                    <option value="hotel">Hotel</option>
+                    <option value="medical">Medical</option>
+                    <option value="office_supplies">Office Supplies</option>
+                    <option value="internet_phone">Internet/Phone</option>
+                    <option value="training">Training</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+
+            <!-- Amount -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    Amount (₹) <span class="text-red-500">*</span>
+                </label>
+                <input type="number" name="amount" step="0.01" min="0" required
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                       placeholder="Enter amount in rupees">
+            </div>
+
+            <!-- Expense Date -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    Expense Date <span class="text-red-500">*</span>
+                </label>
+                <input type="date" name="expense_date" required max="{{ today }}"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <p class="text-xs text-gray-500 mt-1">Select the date when the expense was incurred.</p>
+            </div>
+
+            <!-- Description -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    Description <span class="text-red-500">*</span>
+                </label>
+                <textarea name="description" rows="4" required
+                          class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          placeholder="Provide detailed description of the expense..."></textarea>
+            </div>
+
+            <!-- Supporting Document -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    Supporting Document
+                </label>
+                <input type="file" name="supporting_doc" accept=".pdf,.jpg,.jpeg,.png,.gif"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <p class="text-xs text-gray-500 mt-1">
+                    <i class="fas fa-info-circle mr-1"></i>
+                    Max file size: 1MB. Supported formats: PDF, JPG, PNG, GIF. Files are automatically compressed.
+                </p>
+            </div>
+
+            <!-- Approval Workflow Info -->
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <h4 class="font-semibold text-blue-800 mb-2">
+                    <i class="fas fa-info-circle mr-2"></i>Approval Workflow
+                </h4>
+                <div class="flex items-center text-sm text-blue-700">
+                    <div class="flex items-center">
+                        <span class="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs mr-2">1</span>
+                        <span>Submit</span>
+                    </div>
+                    <span class="mx-2">→</span>
+                    <div class="flex items-center">
+                        <span class="w-6 h-6 rounded-full bg-gray-300 text-gray-600 flex items-center justify-center text-xs mr-2">2</span>
+                        <span>Manager Review</span>
+                    </div>
+                    <span class="mx-2">→</span>
+                    <div class="flex items-center">
+                        <span class="w-6 h-6 rounded-full bg-gray-300 text-gray-600 flex items-center justify-center text-xs mr-2">3</span>
+                        <span>HR Approval</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Buttons -->
+            <div class="flex justify-end space-x-3">
+                <a href="{{ url_for('reimbursements_list') }}" 
+                   class="px-6 py-2 border border-gray-300 rounded hover:bg-gray-50">
+                    Cancel
+                </a>
+                <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
+                    <i class="fas fa-paper-plane mr-2"></i>Submit Request
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Set today's date as max date for expense date
+document.querySelector('input[name="expense_date"]').max = new Date().toISOString().split('T')[0];
+</script>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block title %}Payroll - HR Software{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex justify-between items-center">
+    <h1 class="text-3xl font-bold text-gray-800">Payroll Management</h1>
+</div>
+
+<div class="bg-yellow-100 border border-yellow-300 p-4 rounded mb-6">
+    <p class="text-yellow-800"><i class="fas fa-lock mr-2"></i><strong>Admin Only:</strong> Payroll processing is restricted to Admin users only.</p>
+</div>
+
+<!-- Generate Payroll Form -->
+<div class="bg-white shadow-md rounded-lg p-6 mb-6">
+    <h2 class="text-lg font-bold text-gray-800 mb-4">Generate Payroll</h2>
+    <form method="POST" action="{{ url_for('payroll_generate') }}" class="grid grid-cols-1 md:grid-cols-5 gap-4">
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Employee</label>
+            <select name="employee_id" required class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="">Select</option>
+                {% for emp in employees %}
+                <option value="{{ emp.id }}">{{ emp.employee_name }} ({{ emp.employee_code }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Month-Year</label>
+            <input type="text" name="month_year" value="{{ month_year }}" required placeholder="MM-YYYY"
+                   class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">TDS Deduction (Manual)</label>
+            <input type="number" name="tds_deduction" step="0.01" value="0"
+                   class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Advance Deduction (Manual)</label>
+            <input type="number" name="advance_deduction" step="0.01" value="0"
+                   class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Misc Deduction (Optional)</label>
+            <input type="number" name="misc_deduction" step="0.01"
+                   class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        
+        <div class="md:col-span-5">
+            <div class="bg-blue-50 p-3 rounded text-sm text-blue-800">
+                <p><i class="fas fa-info-circle mr-2"></i><strong>Auto Calculations:</strong></p>
+                <ul class="list-disc ml-6 mt-1 space-y-1">
+                    <li>ESI: 0.75% of Gross Salary (Auto, Non-editable)</li>
+                    <li>PF: 12% of Basic Salary (Auto, Non-editable)</li>
+                    <li>LWF: 0.02% of Gross, Max ₹34 (Auto, Non-editable)</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="md:col-span-5 flex justify-end">
+            <button type="submit" class="bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700">
+                <i class="fas fa-calculator mr-2"></i>Generate Payroll
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Payroll Records -->
+<div class="bg-white shadow-md rounded-lg overflow-hidden">
+    <h2 class="text-lg font-bold text-gray-800 p-4 border-b">Payroll Records - {{ month_year }}</h2>
+    <table class="min-w-full">
+        <thead class="bg-gray-50">
+            <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Employee</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Working Days</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Present</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Gross Salary</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ESI (0.75%)</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">PF (12%)</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">LWF (0.02%)</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Total Deductions</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Net Salary</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200">
+            {% for payroll in payrolls %}
+            <tr class="hover:bg-gray-50">
+                <td class="px-6 py-4 whitespace-nowrap">{{ payroll.employee.employee_name }}</td>
+                <td class="px-6 py-4 whitespace-nowrap">{{ payroll.working_days }}</td>
+                <td class="px-6 py-4 whitespace-nowrap">{{ payroll.present_days }}</td>
+                <td class="px-6 py-4 whitespace-nowrap">₹{{ "%.2f"|format(payroll.gross_salary) }}</td>
+                <td class="px-6 py-4 whitespace-nowrap">₹{{ "%.2f"|format(payroll.esi_deduction) }}</td>
+                <td class="px-6 py-4 whitespace-nowrap">₹{{ "%.2f"|format(payroll.pf_deduction) }}</td>
+                <td class="px-6 py-4 whitespace-nowrap">₹{{ "%.2f"|format(payroll.lwf_deduction) }}</td>
+                <td class="px-6 py-4 whitespace-nowrap">₹{{ "%.2f"|format(payroll.total_deductions) }}</td>
+                <td class="px-6 py-4 whitespace-nowrap font-bold text-green-600">₹{{ "%.2f"|format(payroll.net_salary) }}</td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                    <a href="{{ url_for('payslip_view', id=payroll.id) }}" class="text-blue-600 hover:text-blue-800">
+                        <i class="fas fa-file-alt mr-1"></i>View
+                    </a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="10" class="px-6 py-4 text-center text-gray-500">No payroll records found for {{ month_year }}.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

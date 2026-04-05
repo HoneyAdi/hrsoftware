@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Leaves - HR Software{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex justify-between items-center">
+    <h1 class="text-3xl font-bold text-gray-800">Leaves</h1>
+    <a href="{{ url_for('leave_apply') }}" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+        <i class="fas fa-plus mr-2"></i>Apply Leave
+    </a>
+</div>
+
+<div class="bg-white shadow-md rounded-lg overflow-hidden">
+    <table class="min-w-full">
+        <thead class="bg-gray-50">
+            <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Employee</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">From</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">To</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Days</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Reason</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200">
+            {% for leave in leaves %}
+            <tr class="hover:bg-gray-50">
+                <td class="px-6 py-4 whitespace-nowrap">{{ leave.employee.employee_name }}</td>
+                <td class="px-6 py-4 whitespace-nowrap">{{ leave.leave_type.replace('-', ' ').title() if leave.leave_type else '-' }}</td>
+                <td class="px-6 py-4 whitespace-nowrap">{{ leave.start_date.strftime('%d-%m-%Y') }}</td>
+                <td class="px-6 py-4 whitespace-nowrap">{{ leave.end_date.strftime('%d-%m-%Y') }}</td>
+                <td class="px-6 py-4 whitespace-nowrap">{{ leave.days_requested }}</td>
+                <td class="px-6 py-4 whitespace-nowrap max-w-xs truncate" title="{{ leave.reason }}">{{ leave.reason or '-' }}</td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                    <span class="px-2 py-1 rounded text-xs font-semibold
+                        {% if leave.status == 'approved' %}bg-green-100 text-green-800
+                        {% elif leave.status == 'rejected' %}bg-red-100 text-red-800
+                        {% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                        {{ leave.status.title() }}
+                    </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                    {% if leave.status == 'pending' and (current_user.role in ['admin', 'hr'] or (current_user.role == 'manager' and leave.employee.department_id == current_user.employee.department_id if current_user.employee else False)) %}
+                    <form method="POST" action="{{ url_for('leave_approve', id=leave.id) }}" class="inline">
+                        <button type="submit" name="action" value="approve" class="text-green-600 hover:text-green-800 mr-2">
+                            <i class="fas fa-check"></i>
+                        </button>
+                        <button type="submit" name="action" value="reject" class="text-red-600 hover:text-red-800">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </form>
+                    {% else %}
+                    <span class="text-gray-400">-</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="8" class="px-6 py-4 text-center text-gray-500">No leave records found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

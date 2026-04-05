@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block title %}Detailed Attendance Report - HR Software{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <h1 class="text-2xl font-bold">Detailed Attendance Report</h1>
+    <p class="text-gray-600">Comprehensive attendance data with filters and export</p>
+</div>
+
+<!-- Filters -->
+<div class="bg-white p-4 rounded-lg shadow-md mb-6">
+    <form method="GET" action="{{ url_for('reports_detailed') }}" class="grid grid-cols-1 md:grid-cols-5 gap-4">
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
+            <input type="date" name="start_date" value="{{ start_date }}" class="w-full px-3 py-2 border rounded">
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">End Date</label>
+            <input type="date" name="end_date" value="{{ end_date }}" class="w-full px-3 py-2 border rounded">
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Employee</label>
+            <select name="employee_id" class="w-full px-3 py-2 border rounded">
+                <option value="">All Employees</option>
+                {% for emp in employees %}
+                <option value="{{ emp.id }}" {% if employee_filter|int == emp.id %}selected{% endif %}>{{ emp.employee_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+            <select name="status_filter" class="w-full px-3 py-2 border rounded">
+                <option value="">All Status</option>
+                <option value="present" {% if status_filter == 'present' %}selected{% endif %}>Present</option>
+                <option value="wfh" {% if status_filter == 'wfh' %}selected{% endif %}>WFH</option>
+                <option value="absent" {% if status_filter == 'absent' %}selected{% endif %}>Absent</option>
+                <option value="half-day" {% if status_filter == 'half-day' %}selected{% endif %}>Half Day</option>
+            </select>
+        </div>
+        <div class="flex items-end gap-2">
+            <button type="submit" class="flex-1 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+                <i class="fas fa-filter mr-2"></i>Filter
+            </button>
+            <a href="{{ url_for('reports_detailed', start_date=start_date, end_date=end_date, employee_id=employee_filter, status_filter=status_filter, export='csv') }}" 
+               class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">
+                <i class="fas fa-download"></i>
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Summary -->
+<div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
+    <div class="bg-white p-4 rounded-lg shadow-md">
+        <p class="text-gray-600 text-sm">Total Records</p>
+        <p class="text-2xl font-bold text-gray-800">{{ summary.total_records }}</p>
+    </div>
+    <div class="bg-white p-4 rounded-lg shadow-md">
+        <p class="text-gray-600 text-sm">Present</p>
+        <p class="text-2xl font-bold text-green-600">{{ summary.present }}</p>
+    </div>
+    <div class="bg-white p-4 rounded-lg shadow-md">
+        <p class="text-gray-600 text-sm">WFH</p>
+        <p class="text-2xl font-bold text-blue-600">{{ summary.wfh }}</p>
+    </div>
+    <div class="bg-white p-4 rounded-lg shadow-md">
+        <p class="text-gray-600 text-sm">Absent</p>
+        <p class="text-2xl font-bold text-red-600">{{ summary.absent }}</p>
+    </div>
+    <div class="bg-white p-4 rounded-lg shadow-md">
+        <p class="text-gray-600 text-sm">Total Hours</p>
+        <p class="text-2xl font-bold text-purple-600">{{ "%.1f"|format(summary.total_hours) }}</p>
+    </div>
+</div>
+
+<!-- Table -->
+<div class="bg-white shadow-md rounded-lg overflow-hidden">
+    <table class="min-w-full">
+        <thead class="bg-gray-50">
+            <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Employee</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Check In</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Check Out</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Hours</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Edit Status</th>
+            </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+            {% for att in attendances %}
+            <tr class="hover:bg-gray-50">
+                <td class="px-6 py-4 text-sm text-gray-900">{{ att.date.strftime('%d-%m-%Y') }}</td>
+                <td class="px-6 py-4">
+                    <div class="font-medium text-gray-900">{{ att.employee.employee_name }}</div>
+                    <div class="text-sm text-gray-500">{{ att.employee.employee_code }}</div>
+                </td>
+                <td class="px-6 py-4 text-sm text-gray-900">{{ att.employee.department.name if att.employee.department else '-' }}</td>
+                <td class="px-6 py-4">
+                    <span class="px-2 py-1 text-xs rounded-full 
+                        {% if att.status == 'present' %}bg-green-100 text-green-800
+                        {% elif att.status == 'wfh' %}bg-blue-100 text-blue-800
+                        {% elif att.status == 'absent' %}bg-red-100 text-red-800
+                        {% elif att.status == 'half-day' %}bg-yellow-100 text-yellow-800
+                        {% else %}bg-gray-100 text-gray-800{% endif %}">
+                        {{ att.status.replace('-', ' ').title() if att.status else '-' }}
+                    </span>
+                </td>
+                <td class="px-6 py-4 text-sm text-gray-900">
+                    {{ att.check_in_time.strftime('%H:%M') if att.check_in_time else '-' }}
+                </td>
+                <td class="px-6 py-4 text-sm text-gray-900">
+                    {{ att.check_out_time.strftime('%H:%M') if att.check_out_time else '-' }}
+                </td>
+                <td class="px-6 py-4 text-sm text-gray-900">{{ att.work_hours or '-' }}</td>
+                <td class="px-6 py-4">
+                    {% if att.edit_status != 'none' %}
+                    <span class="px-2 py-1 text-xs rounded-full 
+                        {% if att.edit_status == 'pending_manager' %}bg-yellow-100 text-yellow-800
+                        {% elif att.edit_status == 'pending_hr' %}bg-blue-100 text-blue-800
+                        {% elif att.edit_status == 'approved' %}bg-green-100 text-green-800
+                        {% else %}bg-red-100 text-red-800{% endif %}">
+                        {{ att.edit_status.replace('_', ' ').title() }}
+                    </span>
+                    {% else %}
+                    <span class="text-gray-400">-</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="8" class="px-6 py-4 text-center text-gray-500">No attendance records found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

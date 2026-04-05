@@ -1,0 +1,242 @@
+{% extends 'base.html' %}
+
+{% block title %}My Requests - HR Software{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <h1 class="text-2xl font-bold">My Requests</h1>
+    <p class="text-gray-600">Track all your requests with stage-wise status</p>
+</div>
+
+<!-- Legend -->
+<div class="bg-white p-4 rounded-lg shadow-md mb-6">
+    <h3 class="font-semibold mb-3">Status Legend</h3>
+    <div class="flex flex-wrap gap-4 text-sm">
+        <div class="flex items-center">
+            <span class="w-3 h-3 rounded-full bg-yellow-500 mr-2"></span>
+            <span>Pending at Manager</span>
+        </div>
+        <div class="flex items-center">
+            <span class="w-3 h-3 rounded-full bg-blue-500 mr-2"></span>
+            <span>Pending at HR</span>
+        </div>
+        <div class="flex items-center">
+            <span class="w-3 h-3 rounded-full bg-green-500 mr-2"></span>
+            <span>Approved</span>
+        </div>
+        <div class="flex items-center">
+            <span class="w-3 h-3 rounded-full bg-red-500 mr-2"></span>
+            <span>Rejected</span>
+        </div>
+    </div>
+</div>
+
+<div class="space-y-6">
+    <!-- Attendance Edit Requests -->
+    <div class="bg-white rounded-lg shadow-md overflow-hidden">
+        <div class="bg-gray-50 px-6 py-4 border-b">
+            <h2 class="text-lg font-bold">
+                <i class="fas fa-clock mr-2 text-blue-600"></i>Attendance Edit Requests
+            </h2>
+        </div>
+        {% if attendance_requests %}
+        <div class="divide-y divide-gray-200">
+            {% for req in attendance_requests %}
+            <div class="p-6">
+                <div class="flex justify-between items-start mb-3">
+                    <div>
+                        <p class="font-semibold text-gray-900">Date: {{ req.date.strftime('%d-%m-%Y') }}</p>
+                        <p class="text-sm text-gray-600">
+                            Current: {{ req.check_in_time.strftime('%H:%M') if req.check_in_time else '-' }} - {{ req.check_out_time.strftime('%H:%M') if req.check_out_time else '-' }}
+                        </p>
+                        {% if req.requested_check_in or req.requested_check_out %}
+                        <p class="text-sm text-blue-600">
+                            Requested: {{ req.requested_check_in.strftime('%H:%M') if req.requested_check_in else '-' }} - {{ req.requested_check_out.strftime('%H:%M') if req.requested_check_out else '-' }}
+                        </p>
+                        {% endif %}
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-sm font-semibold
+                        {% if req.edit_status == 'pending_manager' %}bg-yellow-100 text-yellow-800
+                        {% elif req.edit_status == 'pending_hr' %}bg-blue-100 text-blue-800
+                        {% elif req.edit_status == 'approved' %}bg-green-100 text-green-800
+                        {% else %}bg-red-100 text-red-800{% endif %}">
+                        {{ req.edit_status.replace('_', ' ').title() }}
+                    </span>
+                </div>
+                
+                <!-- Progress Bar -->
+                <div class="mb-3">
+                    <div class="flex items-center text-xs">
+                        <div class="flex-1 text-center">
+                            <div class="w-8 h-8 mx-auto rounded-full {% if req.edit_status != 'none' %}bg-green-500 text-white{% else %}bg-gray-200{% endif %} flex items-center justify-center">
+                                <i class="fas fa-paper-plane"></i>
+                            </div>
+                            <p class="mt-1">Submitted</p>
+                        </div>
+                        <div class="flex-1 h-1 {% if req.edit_status in ['pending_hr', 'approved', 'rejected'] %}bg-green-500{% else %}bg-gray-200{% endif %}"></div>
+                        <div class="flex-1 text-center">
+                            <div class="w-8 h-8 mx-auto rounded-full {% if req.edit_status in ['pending_hr', 'approved', 'rejected'] %}bg-green-500 text-white{% elif req.edit_status == 'pending_manager' %}bg-yellow-500 text-white{% else %}bg-gray-200{% endif %} flex items-center justify-center">
+                                <i class="fas fa-user-check"></i>
+                            </div>
+                            <p class="mt-1">Manager</p>
+                        </div>
+                        <div class="flex-1 h-1 {% if req.edit_status in ['approved', 'rejected'] %}bg-green-500{% elif req.edit_status == 'pending_hr' %}bg-blue-500{% else %}bg-gray-200{% endif %}"></div>
+                        <div class="flex-1 text-center">
+                            <div class="w-8 h-8 mx-auto rounded-full {% if req.edit_status in ['approved', 'rejected'] %}bg-green-500 text-white{% elif req.edit_status == 'pending_hr' %}bg-blue-500 text-white{% else %}bg-gray-200{% endif %} flex items-center justify-center">
+                                <i class="fas fa-check-double"></i>
+                            </div>
+                            <p class="mt-1">HR</p>
+                        </div>
+                    </div>
+                </div>
+                
+                {% if req.edit_remarks %}
+                <p class="text-sm text-gray-600 mt-2"><strong>Your remarks:</strong> {{ req.edit_remarks }}</p>
+                {% endif %}
+                {% if req.manager_remarks %}
+                <p class="text-sm text-yellow-700 mt-2"><strong>Manager remarks:</strong> {{ req.manager_remarks }}</p>
+                {% endif %}
+                {% if req.hr_remarks %}
+                <p class="text-sm text-blue-700 mt-2"><strong>HR remarks:</strong> {{ req.hr_remarks }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="p-6 text-center text-gray-500">
+            <i class="fas fa-inbox text-4xl mb-3"></i>
+            <p>No attendance edit requests</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Reimbursement Requests -->
+    <div class="bg-white rounded-lg shadow-md overflow-hidden">
+        <div class="bg-gray-50 px-6 py-4 border-b">
+            <h2 class="text-lg font-bold">
+                <i class="fas fa-money-bill mr-2 text-green-600"></i>Reimbursement Requests
+            </h2>
+        </div>
+        {% if reimbursement_requests %}
+        <div class="divide-y divide-gray-200">
+            {% for req in reimbursement_requests %}
+            <div class="p-6">
+                <div class="flex justify-between items-start mb-3">
+                    <div>
+                        <p class="font-semibold text-gray-900">{{ req.category.replace('_', ' ').title() }} - ₹{{ "%.2f"|format(req.amount) }}</p>
+                        <p class="text-sm text-gray-600">Expense Date: {{ req.expense_date.strftime('%d-%m-%Y') }}</p>
+                        <p class="text-sm text-gray-600">Submitted: {{ req.requested_at.strftime('%d-%m-%Y %H:%M') }}</p>
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-sm font-semibold
+                        {% if req.status == 'pending_manager' %}bg-yellow-100 text-yellow-800
+                        {% elif req.status == 'pending_hr' %}bg-blue-100 text-blue-800
+                        {% elif req.status == 'approved' %}bg-green-100 text-green-800
+                        {% else %}bg-red-100 text-red-800{% endif %}">
+                        {{ req.status.replace('_', ' ').title() }}
+                    </span>
+                </div>
+                
+                <!-- Progress Bar -->
+                <div class="mb-3">
+                    <div class="flex items-center text-xs">
+                        <div class="flex-1 text-center">
+                            <div class="w-8 h-8 mx-auto rounded-full bg-green-500 text-white flex items-center justify-center">
+                                <i class="fas fa-paper-plane"></i>
+                            </div>
+                            <p class="mt-1">Submitted</p>
+                        </div>
+                        <div class="flex-1 h-1 {% if req.status in ['pending_hr', 'approved', 'rejected'] %}bg-green-500{% else %}bg-gray-200{% endif %}"></div>
+                        <div class="flex-1 text-center">
+                            <div class="w-8 h-8 mx-auto rounded-full {% if req.status in ['pending_hr', 'approved', 'rejected'] %}bg-green-500 text-white{% elif req.status == 'pending_manager' %}bg-yellow-500 text-white{% else %}bg-gray-200{% endif %} flex items-center justify-center">
+                                <i class="fas fa-user-check"></i>
+                            </div>
+                            <p class="mt-1">Manager</p>
+                        </div>
+                        <div class="flex-1 h-1 {% if req.status in ['approved', 'rejected'] %}bg-green-500{% elif req.status == 'pending_hr' %}bg-blue-500{% else %}bg-gray-200{% endif %}"></div>
+                        <div class="flex-1 text-center">
+                            <div class="w-8 h-8 mx-auto rounded-full {% if req.status in ['approved', 'rejected'] %}bg-green-500 text-white{% elif req.status == 'pending_hr' %}bg-blue-500 text-white{% else %}bg-gray-200{% endif %} flex items-center justify-center">
+                                <i class="fas fa-check-double"></i>
+                            </div>
+                            <p class="mt-1">HR</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <p class="text-sm text-gray-600"><strong>Description:</strong> {{ req.description or 'No description' }}</p>
+                {% if req.manager_remarks %}
+                <p class="text-sm text-yellow-700 mt-2"><strong>Manager remarks:</strong> {{ req.manager_remarks }}</p>
+                {% endif %}
+                {% if req.hr_remarks %}
+                <p class="text-sm text-blue-700 mt-2"><strong>HR remarks:</strong> {{ req.hr_remarks }}</p>
+                {% endif %}
+                
+                {% if req.supporting_doc_path %}
+                <a href="{{ url_for('uploaded_file', filename=req.supporting_doc_path.replace('uploads/', '').replace('uploads\\', '')) }}" 
+                   target="_blank" class="inline-block mt-3 text-sm text-blue-600 hover:underline">
+                    <i class="fas fa-file-alt mr-1"></i>View Supporting Document
+                </a>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="p-6 text-center text-gray-500">
+            <i class="fas fa-inbox text-4xl mb-3"></i>
+            <p>No reimbursement requests</p>
+            <a href="{{ url_for('reimbursement_submit') }}" class="mt-2 inline-block text-blue-600 hover:underline">
+                Submit a reimbursement request
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Leave Requests -->
+    <div class="bg-white rounded-lg shadow-md overflow-hidden">
+        <div class="bg-gray-50 px-6 py-4 border-b">
+            <h2 class="text-lg font-bold">
+                <i class="fas fa-calendar-alt mr-2 text-purple-600"></i>Leave Requests
+            </h2>
+        </div>
+        {% if leave_requests %}
+        <div class="divide-y divide-gray-200">
+            {% for req in leave_requests %}
+            <div class="p-6">
+                <div class="flex justify-between items-start mb-3">
+                    <div>
+                        <p class="font-semibold text-gray-900">{{ req.leave_type.replace('_', ' ').title() }}</p>
+                        <p class="text-sm text-gray-600">
+                            {{ req.start_date.strftime('%d-%m-%Y') }} to {{ req.end_date.strftime('%d-%m-%Y') }}
+                            ({{ req.days_requested }} days)
+                        </p>
+                        <p class="text-sm text-gray-600">Submitted: {{ req.created_at.strftime('%d-%m-%Y %H:%M') }}</p>
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-sm font-semibold
+                        {% if req.status == 'pending' %}bg-yellow-100 text-yellow-800
+                        {% elif req.status == 'approved' %}bg-green-100 text-green-800
+                        {% else %}bg-red-100 text-red-800{% endif %}">
+                        {{ req.status.title() }}
+                    </span>
+                </div>
+                
+                <p class="text-sm text-gray-600"><strong>Reason:</strong> {{ req.reason or 'No reason provided' }}</p>
+                
+                {% if req.status == 'approved' and req.approver %}
+                <p class="text-sm text-green-700 mt-2">
+                    <i class="fas fa-check mr-1"></i>Approved by {{ req.approver.email }}
+                </p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="p-6 text-center text-gray-500">
+            <i class="fas fa-inbox text-4xl mb-3"></i>
+            <p>No leave requests</p>
+            <a href="{{ url_for('leave_apply') }}" class="mt-2 inline-block text-blue-600 hover:underline">
+                Apply for leave
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

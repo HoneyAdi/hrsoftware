@@ -1,0 +1,391 @@
+{% extends 'base.html' %}
+
+{% block title %}Attendance - HR Software{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex justify-between items-center">
+    <h1 class="text-3xl font-bold text-gray-800">
+        {% if current_user.role in ['admin', 'hr'] %}Attendance Report{% else %}Attendance{% endif %}
+    </h1>
+    <span class="text-gray-600">Date: {{ today.strftime('%d-%m-%Y') }}</span>
+</div>
+
+<!-- Admin/HR: Full Report Filters -->
+{% if current_user.role in ['admin', 'hr'] %}
+<div class="bg-white shadow-md rounded-lg p-6 mb-6">
+    <h2 class="text-lg font-bold text-gray-800 mb-4">
+        <i class="fas fa-filter mr-2 text-blue-600"></i>Report Filters
+    </h2>
+    <form method="GET" action="{{ url_for('attendance_list') }}" class="grid grid-cols-1 md:grid-cols-5 gap-4">
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
+            <input type="date" name="start_date" value="{{ start_date.strftime('%Y-%m-%d') if start_date else '' }}"
+                   class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">End Date</label>
+            <input type="date" name="end_date" value="{{ end_date.strftime('%Y-%m-%d') if end_date else '' }}"
+                   class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Employee</label>
+            <select name="employee_id" class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="">All Employees</option>
+                {% for emp in employees %}
+                <option value="{{ emp.id }}" {% if employee_filter|string == emp.id|string %}selected{% endif %}>{{ emp.employee_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+            <select name="status_filter" class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="">All Status</option>
+                <option value="present" {% if status_filter == 'present' %}selected{% endif %}>Present</option>
+                <option value="absent" {% if status_filter == 'absent' %}selected{% endif %}>Absent</option>
+                <option value="wfh" {% if status_filter == 'wfh' %}selected{% endif %}>Work From Home</option>
+                <option value="half-day" {% if status_filter == 'half-day' %}selected{% endif %}>Half Day</option>
+            </select>
+        </div>
+        
+        <div class="flex items-end space-x-2">
+            <button type="submit" class="flex-1 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+                <i class="fas fa-search mr-2"></i>Filter
+            </button>
+            <a href="{{ url_for('attendance_list') }}" class="px-4 py-2 border border-gray-300 rounded text-gray-700 hover:bg-gray-100">
+                <i class="fas fa-undo"></i>
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Summary Dashboard -->
+{% if summary %}
+<div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
+    <div class="bg-white shadow-md rounded-lg p-4 border-l-4 border-blue-500">
+        <label class="text-sm text-gray-600">Total Records</label>
+        <p class="text-2xl font-bold text-gray-800">{{ summary.total_records }}</p>
+    </div>
+    <div class="bg-white shadow-md rounded-lg p-4 border-l-4 border-green-500">
+        <label class="text-sm text-gray-600">Present</label>
+        <p class="text-2xl font-bold text-green-600">{{ summary.present }}</p>
+    </div>
+    <div class="bg-white shadow-md rounded-lg p-4 border-l-4 border-red-500">
+        <label class="text-sm text-gray-600">Absent</label>
+        <p class="text-2xl font-bold text-red-600">{{ summary.absent }}</p>
+    </div>
+    <div class="bg-white shadow-md rounded-lg p-4 border-l-4 border-blue-400">
+        <label class="text-sm text-gray-600">WFH</label>
+        <p class="text-2xl font-bold text-blue-600">{{ summary.wfh }}</p>
+    </div>
+    <div class="bg-white shadow-md rounded-lg p-4 border-l-4 border-yellow-500">
+        <label class="text-sm text-gray-600">Half Day</label>
+        <p class="text-2xl font-bold text-yellow-600">{{ summary.half_day }}</p>
+    </div>
+</div>
+{% endif %}
+{% endif %}
+
+{% if current_user.role in ['employee', 'manager'] %}
+<!-- Employee/Manager: Check-in/Check-out with Geolocation -->
+<div class="bg-white shadow-md rounded-lg p-6 mb-6">
+    <div class="flex justify-between items-center mb-4">
+        <h2 class="text-lg font-bold text-gray-800">Today's Attendance</h2>
+        <a href="{{ url_for('attendance_calendar') }}" class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700">
+            <i class="fas fa-calendar-alt mr-2"></i>Calendar View
+        </a>
+    </div>
+    
+    {% if employees and employees[0] %}
+    {% set emp = employees[0] %}
+    {% set today_attendance = None %}
+    {% for att in attendances %}
+        {% if att.employee_id == emp.id and att.date == today %}
+            {% set today_attendance = att %}
+        {% endif %}
+    {% endfor %}
+    
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Check-in Status -->
+        <div class="bg-gray-50 rounded-lg p-4 text-center">
+            <div class="text-3xl mb-2">
+                {% if today_attendance and today_attendance.check_in_time %}
+                <i class="fas fa-check-circle text-green-600"></i>
+                {% else %}
+                <i class="fas fa-clock text-gray-400"></i>
+                {% endif %}
+            </div>
+            <h3 class="font-semibold text-gray-700">Check-in</h3>
+            {% if today_attendance and today_attendance.check_in_time %}
+            <p class="text-green-600 font-bold">{{ today_attendance.check_in_time.strftime('%H:%M') }}</p>
+            {% if today_attendance.check_in_lat and today_attendance.check_in_lng %}
+            <p class="text-xs text-gray-500 mt-1">
+                <i class="fas fa-map-marker-alt mr-1"></i>Location recorded
+            </p>
+            {% endif %}
+            {% else %}
+            <form method="POST" action="{{ url_for('attendance_check_in_out') }}" class="mt-2">
+                <input type="hidden" name="action" value="check_in">
+                <input type="hidden" name="latitude" id="checkInLat">
+                <input type="hidden" name="longitude" id="checkInLng">
+                <button type="submit" onclick="return getLocation('checkIn')" 
+                        class="w-full bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">
+                    <i class="fas fa-sign-in-alt mr-2"></i>Check In
+                </button>
+            </form>
+            {% endif %}
+        </div>
+        
+        <!-- Check-out Status -->
+        <div class="bg-gray-50 rounded-lg p-4 text-center">
+            <div class="text-3xl mb-2">
+                {% if today_attendance and today_attendance.check_out_time %}
+                <i class="fas fa-check-circle text-green-600"></i>
+                {% elif today_attendance and today_attendance.check_in_time %}
+                <i class="fas fa-hourglass-half text-yellow-500"></i>
+                {% else %}
+                <i class="fas fa-clock text-gray-400"></i>
+                {% endif %}
+            </div>
+            <h3 class="font-semibold text-gray-700">Check-out</h3>
+            {% if today_attendance and today_attendance.check_out_time %}
+            <p class="text-green-600 font-bold">{{ today_attendance.check_out_time.strftime('%H:%M') }}</p>
+            <p class="text-blue-600 font-semibold mt-1">{{ today_attendance.work_hours }} hrs worked</p>
+            {% if today_attendance.check_out_lat and today_attendance.check_out_lng %}
+            <p class="text-xs text-gray-500 mt-1">
+                <i class="fas fa-map-marker-alt mr-1"></i>Location recorded
+            </p>
+            {% endif %}
+            {% elif today_attendance and today_attendance.check_in_time %}
+            <form method="POST" action="{{ url_for('attendance_check_in_out') }}" class="mt-2">
+                <input type="hidden" name="action" value="check_out">
+                <input type="hidden" name="latitude" id="checkOutLat">
+                <input type="hidden" name="longitude" id="checkOutLng">
+                <button type="submit" onclick="return getLocation('checkOut')" 
+                        class="w-full bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700">
+                    <i class="fas fa-sign-out-alt mr-2"></i>Check Out
+                </button>
+            </form>
+            {% else %}
+            <p class="text-gray-500 text-sm mt-2">Check in first</p>
+            {% endif %}
+        </div>
+        
+        <!-- Status -->
+        <div class="bg-gray-50 rounded-lg p-4 text-center">
+            <div class="text-3xl mb-2">
+                {% if today_attendance %}
+                    {% if today_attendance.status == 'present' %}
+                    <i class="fas fa-building text-green-600"></i>
+                    {% elif today_attendance.status == 'wfh' %}
+                    <i class="fas fa-home text-blue-600"></i>
+                    {% elif today_attendance.status == 'half-day' %}
+                    <i class="fas fa-adjust text-yellow-500"></i>
+                    {% else %}
+                    <i class="fas fa-question-circle text-gray-400"></i>
+                    {% endif %}
+                {% else %}
+                <i class="fas fa-minus-circle text-gray-400"></i>
+                {% endif %}
+            </div>
+            <h3 class="font-semibold text-gray-700">Status</h3>
+            {% if today_attendance %}
+            <span class="px-2 py-1 rounded text-xs font-semibold inline-block mt-2
+                {% if today_attendance.status == 'present' %}bg-green-100 text-green-800
+                {% elif today_attendance.status == 'wfh' %}bg-blue-100 text-blue-800
+                {% elif today_attendance.status == 'half-day' %}bg-yellow-100 text-yellow-800
+                {% else %}bg-gray-100 text-gray-800{% endif %}">
+                {{ today_attendance.status.replace('-', ' ').title() }}
+            </span>
+            {% else %}
+            <p class="text-gray-500 text-sm mt-2">Not marked</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Edit Request Status -->
+    {% if today_attendance and today_attendance.edit_status != 'none' %}
+    <div class="mt-4 p-3 rounded-lg 
+        {% if today_attendance.edit_status == 'pending_manager' %}bg-yellow-100 border border-yellow-300
+        {% elif today_attendance.edit_status == 'pending_hr' %}bg-blue-100 border border-blue-300
+        {% elif today_attendance.edit_status == 'approved' %}bg-green-100 border border-green-300
+        {% else %}bg-red-100 border border-red-300{% endif %}">
+        <p class="text-sm font-semibold">
+            <i class="fas fa-info-circle mr-2"></i>
+            Edit Request Status: 
+            {% if today_attendance.edit_status == 'pending_manager' %}
+                <span class="text-yellow-800">Pending Manager Review</span>
+            {% elif today_attendance.edit_status == 'pending_hr' %}
+                <span class="text-blue-800">Pending HR Approval</span>
+            {% elif today_attendance.edit_status == 'approved' %}
+                <span class="text-green-800">Approved</span>
+            {% else %}
+                <span class="text-red-800">Rejected</span>
+            {% endif %}
+        </p>
+        {% if today_attendance.edit_remarks %}
+        <p class="text-sm text-gray-600 mt-1">Your reason: {{ today_attendance.edit_remarks }}</p>
+        {% endif %}
+        {% if today_attendance.manager_remarks %}
+        <p class="text-sm text-gray-600 mt-1">Manager remarks: {{ today_attendance.manager_remarks }}</p>
+        {% endif %}
+        {% if today_attendance.hr_remarks %}
+        <p class="text-sm text-gray-600 mt-1">HR remarks: {{ today_attendance.hr_remarks }}</p>
+        {% endif %}
+    </div>
+    {% endif %}
+    {% endif %}
+</div>
+
+<script>
+function getLocation(type) {
+    if (!navigator.geolocation) {
+        alert('Geolocation is not supported by your browser. Please use a modern browser.');
+        return true; // Allow form submission without location
+    }
+    
+    navigator.geolocation.getCurrentPosition(
+        function(position) {
+            document.getElementById(type + 'Lat').value = position.coords.latitude;
+            document.getElementById(type + 'Lng').value = position.coords.longitude;
+            document.getElementById(type + 'Form').submit();
+        },
+        function(error) {
+            console.error('Geolocation error:', error);
+            alert('Unable to get location. Please ensure location services are enabled.');
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
+    
+    return false; // Prevent form submission until we get location
+}
+</script>
+{% endif %}
+
+<!-- Attendance Records -->
+<div class="bg-white shadow-md rounded-lg overflow-hidden">
+    <div class="flex justify-between items-center p-4 border-b">
+        <h2 class="text-lg font-bold text-gray-800">
+            {% if current_user.role == 'employee' %}My Attendance History{% else %}Attendance Records{% endif %}
+            {% if start_date and end_date and start_date != end_date %}
+            <span class="text-sm font-normal text-gray-600 ml-2">({{ start_date.strftime('%d-%m-%Y') }} to {{ end_date.strftime('%d-%m-%Y') }})</span>
+            {% endif %}
+        </h2>
+        
+        {% if current_user.role in ['admin', 'hr'] %}
+        <div class="flex space-x-2">
+            <a href="{{ url_for('attendance_summary') }}" class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700">
+                <i class="fas fa-chart-bar mr-2"></i>Summary View
+            </a>
+            <a href="{{ url_for('attendance_export', start_date=start_date.strftime('%Y-%m-%d') if start_date else '', end_date=end_date.strftime('%Y-%m-%d') if end_date else '', employee_id=employee_filter or '', status_filter=status_filter or '') }}" 
+               class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">
+                <i class="fas fa-download mr-2"></i>Export CSV
+            </a>
+        </div>
+        {% endif %}
+    </div>
+    
+    <table class="min-w-full">
+        <thead class="bg-gray-50">
+            <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Employee</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Check In</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Check Out</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Work Hours</th>
+                {% if current_user.role != 'employee' %}
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Action</th>
+                {% endif %}
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200">
+            {% for attendance in attendances %}
+            <tr class="hover:bg-gray-50">
+                <td class="px-6 py-4 whitespace-nowrap">{{ attendance.employee.employee_name }}</td>
+                <td class="px-6 py-4 whitespace-nowrap">{{ attendance.date.strftime('%d-%m-%Y') }}</td>
+                <td class="px-6 py-4 whitespace-nowrap">{{ attendance.check_in_time.strftime('%H:%M') if attendance.check_in_time else '-' }}</td>
+                <td class="px-6 py-4 whitespace-nowrap">{{ attendance.check_out_time.strftime('%H:%M') if attendance.check_out_time else '-' }}</td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                    <span class="px-2 py-1 rounded text-xs font-semibold
+                        {% if attendance.status == 'present' %}bg-green-100 text-green-800
+                        {% elif attendance.status == 'wfh' %}bg-blue-100 text-blue-800
+                        {% elif attendance.status == 'half-day' %}bg-yellow-100 text-yellow-800
+                        {% elif attendance.status == 'absent' %}bg-red-100 text-red-800
+                        {% else %}bg-gray-100 text-gray-800{% endif %}">
+                        {{ attendance.status.replace('-', ' ').title() if attendance.status else '-' }}
+                    </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">{{ attendance.work_hours or '-' }}</td>
+                {% if current_user.role != 'employee' %}
+                <td class="px-6 py-4 whitespace-nowrap">
+                    <a href="#" data-id="{{ attendance.id }}" class="edit-attendance text-blue-600 hover:text-blue-800">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                </td>
+                {% endif %}
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="{% if current_user.role != 'employee' %}7{% else %}6{% endif %}" class="px-6 py-4 text-center text-gray-500">
+                    No attendance records found.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Admin/HR/Manager: Mark Attendance for Multiple Employees -->
+{% if current_user.role != 'employee' %}
+<div class="mt-8 bg-white shadow-md rounded-lg p-6">
+    <h2 class="text-lg font-bold text-gray-800 mb-4">Mark Attendance for Employees</h2>
+    <form method="POST" action="{{ url_for('attendance_mark') }}" class="grid grid-cols-1 md:grid-cols-6 gap-4">
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Employee</label>
+            <select name="employee_id" required class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="">Select</option>
+                {% for emp in employees %}
+                <option value="{{ emp.id }}">{{ emp.employee_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Date</label>
+            <input type="date" name="date" value="{{ today }}" required
+                   class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+            <select name="status" required class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="present">Present</option>
+                <option value="absent">Absent</option>
+                <option value="wfh">Work From Home</option>
+                <option value="half-day">Half Day</option>
+            </select>
+        </div>
+        
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Check In</label>
+            <input type="time" name="check_in" class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Check Out</label>
+            <input type="time" name="check_out" class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        
+        <div class="flex items-end">
+            <button type="submit" class="w-full bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+                <i class="fas fa-check mr-2"></i>Mark
+            </button>
+        </div>
+    </form>
+</div>
+{% endif %}
+
+{% endblock %}

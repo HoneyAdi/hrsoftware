@@ -1,0 +1,512 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Employee - HR Software{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <h1 class="text-3xl font-bold text-gray-800">Add New Employee</h1>
+    <p class="text-gray-600 mt-2">Employee Code will be generated automatically</p>
+</div>
+
+<form method="POST" action="{{ url_for('employee_add') }}" enctype="multipart/form-data" class="space-y-8">
+    
+    <!-- Employee Information -->
+    <div class="bg-white shadow-md rounded-lg p-6">
+        <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">
+            <i class="fas fa-user mr-2 text-blue-600"></i>Employee Information
+        </h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Employee Name *</label>
+                <input type="text" name="employee_name" required value="{{ form_data.get('employee_name', '') }}"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Employee Photo (Max 100KB)</label>
+                <input type="file" name="photo" accept="image/*"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <p class="text-xs text-gray-500 mt-1">Image will be automatically compressed</p>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Father/Husband Name</label>
+                <input type="text" name="father_husband_name" value="{{ form_data.get('father_husband_name', '') }}"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Date of Birth</label>
+                <input type="date" name="date_of_birth" value="{{ form_data.get('date_of_birth', '') }}"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Gender</label>
+                <select name="gender" class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="">Select</option>
+                    <option value="Male" {% if form_data.get('gender') == 'Male' %}selected{% endif %}>Male</option>
+                    <option value="Female" {% if form_data.get('gender') == 'Female' %}selected{% endif %}>Female</option>
+                    <option value="Other" {% if form_data.get('gender') == 'Other' %}selected{% endif %}>Other</option>
+                </select>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Marital Status</label>
+                <select name="marital_status" class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="">Select</option>
+                    <option value="Single" {% if form_data.get('marital_status') == 'Single' %}selected{% endif %}>Single</option>
+                    <option value="Married" {% if form_data.get('marital_status') == 'Married' %}selected{% endif %}>Married</option>
+                    <option value="Divorced" {% if form_data.get('marital_status') == 'Divorced' %}selected{% endif %}>Divorced</option>
+                    <option value="Widowed" {% if form_data.get('marital_status') == 'Widowed' %}selected{% endif %}>Widowed</option>
+                </select>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Qualification</label>
+                <input type="text" name="qualification" value="{{ form_data.get('qualification', '') }}"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Qualification Document (Max 500KB)</label>
+                <input type="file" name="qualification_doc" accept=".pdf,.jpg,.jpeg,.png"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Mobile No</label>
+                <input type="tel" name="mobile_no" value="{{ form_data.get('mobile_no', '') }}"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">E-mail ID *</label>
+                <input type="email" name="email_id" required value="{{ form_data.get('email_id', '') }}"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <p class="text-xs text-gray-500 mt-1">This will be the login email for the employee</p>
+            </div>
+            
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Local Address</label>
+                <textarea name="local_address" rows="2"
+                          class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">{{ form_data.get('local_address', '') }}</textarea>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Aadhaar Number</label>
+                <input type="text" name="aadhaar_number" value="{{ form_data.get('aadhaar_number', '') }}"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Aadhaar Document (Max 500KB)</label>
+                <input type="file" name="aadhaar_doc" accept=".pdf,.jpg,.jpeg,.png"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">PAN Card</label>
+                <input type="text" name="pan_card" value="{{ form_data.get('pan_card', '') }}"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">PAN Document (Max 500KB)</label>
+                <input type="file" name="pan_doc" accept=".pdf,.jpg,.jpeg,.png"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bank Details -->
+    <div class="bg-white shadow-md rounded-lg p-6">
+        <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">
+            <i class="fas fa-university mr-2 text-blue-600"></i>Bank Details
+        </h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Bank Name</label>
+                <input type="text" name="bank_name" value="{{ form_data.get('bank_name', '') }}"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Bank Account No</label>
+                <input type="text" name="bank_account_no" value="{{ form_data.get('bank_account_no', '') }}"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Bank Document (Max 500KB)</label>
+                <input type="file" name="bank_doc" accept=".pdf,.jpg,.jpeg,.png"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">IFSC Code</label>
+                <input type="text" name="ifsc_code" value="{{ form_data.get('ifsc_code', '') }}"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+        </div>
+    </div>
+    
+    <!-- Employment Details -->
+    <div class="bg-white shadow-md rounded-lg p-6">
+        <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">
+            <i class="fas fa-briefcase mr-2 text-blue-600"></i>Employment Details
+        </h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Designation</label>
+                <input type="text" name="designation" value="{{ form_data.get('designation', '') }}"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Department</label>
+                <select name="department_id" class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="">Select Department</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept.id }}" {% if form_data.get('department_id')|string == dept.id|string %}selected{% endif %}>{{ dept.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Date of Joining</label>
+                <input type="date" name="date_of_joining" value="{{ form_data.get('date_of_joining', '') }}"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">ESI Number</label>
+                <input type="text" name="esi_number" value="{{ form_data.get('esi_number', '') }}"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">ESI Dispensary (Employee)</label>
+                <input type="text" name="esi_dispensary_emp" value="{{ form_data.get('esi_dispensary_emp', '') }}"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">ESI Dispensary (Family)</label>
+                <input type="text" name="esi_dispensary_family" value="{{ form_data.get('esi_dispensary_family', '') }}"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">UAN Number</label>
+                <input type="text" name="uan_number" value="{{ form_data.get('uan_number', '') }}"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+        </div>
+    </div>
+    
+    <!-- Salary Details -->
+    <div class="bg-white shadow-md rounded-lg p-6">
+        <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">
+            <i class="fas fa-money-bill-wave mr-2 text-blue-600"></i>Salary Details
+        </h2>
+        
+        <div class="bg-yellow-50 border border-yellow-300 p-3 rounded mb-4">
+            <p class="text-yellow-800 text-sm"><i class="fas fa-exclamation-triangle mr-2"></i><strong>Important:</strong> Basic Salary must be at least 50% of Gross Salary.</p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Basic Salary *</label>
+                <input type="number" name="basic_salary" id="basic_salary" required step="0.01"
+                       value="{{ form_data.get('basic_salary', '') }}"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                       onchange="calculateGross()">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">HRA</label>
+                <input type="number" name="hra" id="hra" step="0.01" value="{{ form_data.get('hra', 0) }}"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                       onchange="calculateGross()">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Conveyance</label>
+                <input type="number" name="conveyance" id="conveyance" step="0.01" value="{{ form_data.get('conveyance', 0) }}"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                       onchange="calculateGross()">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Special Allowance</label>
+                <input type="number" name="special_allowance" id="special_allowance" step="0.01" value="{{ form_data.get('special_allowance', 0) }}"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                       onchange="calculateGross()">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Misc Allowance</label>
+                <input type="number" name="misc_allowance" id="misc_allowance" step="0.01" value="{{ form_data.get('misc_allowance', 0) }}"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                       onchange="calculateGross()">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Gross Salary (Auto)</label>
+                <input type="number" name="gross_salary" id="gross_salary" step="0.01" readonly
+                       value="{{ form_data.get('gross_salary', '') }}"
+                       class="w-full px-3 py-2 border rounded bg-gray-100 focus:outline-none">
+            </div>
+        </div>
+        
+        <div id="salaryWarning" class="hidden mt-4 bg-red-100 border border-red-300 p-3 rounded">
+            <p class="text-red-800 text-sm"><i class="fas fa-exclamation-circle mr-2"></i><strong>Warning:</strong> Basic Salary is less than 50% of Gross Salary. Please adjust.</p>
+        </div>
+    </div>
+    
+    <!-- Nominee Details -->
+    <div class="bg-white shadow-md rounded-lg p-6">
+        <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">
+            <i class="fas fa-user-friends mr-2 text-blue-600"></i>Nominee Details
+        </h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Nominee Type</label>
+                <select name="nominee_type" class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="">Select</option>
+                    {% for key, value in NOMINEE_TYPES.items() %}
+                    <option value="{{ key }}" {% if form_data.get('nominee_type')|string == key|string %}selected{% endif %}>{{ value }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Nominee Name</label>
+                <input type="text" name="nominee_name" value="{{ form_data.get('nominee_name', '') }}"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Nominee Photo (Max 100KB)</label>
+                <input type="file" name="nominee_photo" accept="image/*"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Nominee Relation</label>
+                <input type="text" name="nominee_relation" value="{{ form_data.get('nominee_relation', '') }}"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Nominee Address</label>
+                <textarea name="nominee_address" rows="2"
+                          class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">{{ form_data.get('nominee_address', '') }}</textarea>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Nominee Aadhaar</label>
+                <input type="text" name="nominee_aadhaar" value="{{ form_data.get('nominee_aadhaar', '') }}"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Nominee Aadhaar Doc (Max 500KB)</label>
+                <input type="file" name="nominee_aadhaar_doc" accept=".pdf,.jpg,.jpeg,.png"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+        </div>
+    </div>
+    
+    <!-- Family Members Details -->
+    <div class="bg-white shadow-md rounded-lg p-6">
+        <div class="flex justify-between items-center mb-4 border-b pb-2">
+            <h2 class="text-xl font-bold text-gray-800">
+                <i class="fas fa-users mr-2 text-blue-600"></i>Family Members
+            </h2>
+            <button type="button" onclick="addFamilyMember()" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">
+                <i class="fas fa-plus mr-2"></i>Add Family Member
+            </button>
+        </div>
+        
+        <div id="familyMembersContainer">
+            <!-- Family member entries will be added here dynamically -->
+        </div>
+        
+        <!-- Template for family member entry (hidden) -->
+        <template id="familyMemberTemplate">
+            <div class="family-member-entry border rounded-lg p-4 mb-4 bg-gray-50">
+                <div class="flex justify-between items-center mb-3">
+                    <h4 class="font-semibold text-gray-700">Family Member <span class="member-number"></span></h4>
+                    <button type="button" onclick="removeFamilyMember(this)" class="text-red-600 hover:text-red-800">
+                        <i class="fas fa-trash"></i> Remove
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Family Type *</label>
+                        <select name="family_type[]" required class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">Select</option>
+                            <option value="1">Spouse</option>
+                            <option value="2">Minor Children (Legitimate or Adopted)</option>
+                            <option value="3">Dependent Son (up to 25 years)</option>
+                            <option value="4">Dependent Unmarried Daughter</option>
+                            <option value="5">Dependent Infirm/Disabled Children</option>
+                            <option value="6">Dependent Parents (Father and Mother)</option>
+                            <option value="7">Widowed Mother</option>
+                            <option value="8">Minor Brother or Sister (if parents are not alive)</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Member Name *</label>
+                        <input type="text" name="family_name[]" required
+                               class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Member Photo (Max 100KB)</label>
+                        <input type="file" name="family_photo_REPLACE_INDEX" accept="image/*"
+                               class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 family-photo-input">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Relation</label>
+                        <input type="text" name="family_relation[]"
+                               class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Member Aadhaar Number</label>
+                        <input type="text" name="family_aadhaar[]"
+                               class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Aadhaar Document (Max 500KB)</label>
+                        <input type="file" name="family_aadhaar_doc_REPLACE_INDEX" accept=".pdf,.jpg,.jpeg,.png"
+                               class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 family-aadhaar-input">
+                    </div>
+                    
+                    <div class="md:col-span-3">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Member Address</label>
+                        <textarea name="family_address[]" rows="2"
+                                  class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                    </div>
+                </div>
+            </div>
+        </template>
+    </div>
+    
+    <!-- Additional Attachments -->
+    <div class="bg-white shadow-md rounded-lg p-6">
+        <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">
+            <i class="fas fa-paperclip mr-2 text-blue-600"></i>Additional Attachments
+        </h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Attachment 1 (Max 500KB)</label>
+                <input type="file" name="attachment1" accept=".pdf,.jpg,.jpeg,.png"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Attachment 2 (Max 500KB)</label>
+                <input type="file" name="attachment2" accept=".pdf,.jpg,.jpeg,.png"
+                       class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+        </div>
+    </div>
+    
+    <!-- Submit Button -->
+    <div class="flex justify-end space-x-4">
+        <a href="{{ url_for('employees_list') }}" class="px-6 py-2 border border-gray-300 rounded text-gray-700 hover:bg-gray-100">
+            Cancel
+        </a>
+        <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
+            <i class="fas fa-save mr-2"></i>Save Employee
+        </button>
+    </div>
+</form>
+
+{% block scripts %}
+<script>
+let familyMemberCount = 0;
+
+function addFamilyMember() {
+    const template = document.getElementById('familyMemberTemplate');
+    const container = document.getElementById('familyMembersContainer');
+    
+    // Clone the template content
+    const clone = template.content.cloneNode(true);
+    
+    // Update the index
+    const index = familyMemberCount;
+    
+    // Update file input names
+    const photoInput = clone.querySelector('.family-photo-input');
+    const aadhaarInput = clone.querySelector('.family-aadhaar-input');
+    
+    photoInput.name = `family_photo_${index}`;
+    aadhaarInput.name = `family_aadhaar_doc_${index}`;
+    
+    // Update member number display
+    clone.querySelector('.member-number').textContent = index + 1;
+    
+    // Append to container
+    container.appendChild(clone);
+    
+    familyMemberCount++;
+}
+
+function removeFamilyMember(button) {
+    const entry = button.closest('.family-member-entry');
+    entry.remove();
+    
+    // Renumber remaining members
+    const entries = document.querySelectorAll('.family-member-entry');
+    entries.forEach((entry, idx) => {
+        entry.querySelector('.member-number').textContent = idx + 1;
+        
+        // Update file input names
+        const photoInput = entry.querySelector('.family-photo-input');
+        const aadhaarInput = entry.querySelector('.family-aadhaar-input');
+        
+        photoInput.name = `family_photo_${idx}`;
+        aadhaarInput.name = `family_aadhaar_doc_${idx}`;
+    });
+    
+    familyMemberCount = entries.length;
+}
+
+function calculateGross() {
+    const basic = parseFloat(document.getElementById('basic_salary').value) || 0;
+    const hra = parseFloat(document.getElementById('hra').value) || 0;
+    const conveyance = parseFloat(document.getElementById('conveyance').value) || 0;
+    const special = parseFloat(document.getElementById('special_allowance').value) || 0;
+    const misc = parseFloat(document.getElementById('misc_allowance').value) || 0;
+    
+    const gross = basic + hra + conveyance + special + misc;
+    document.getElementById('gross_salary').value = gross.toFixed(2);
+    
+    // Check basic >= 50% of gross
+    const warningDiv = document.getElementById('salaryWarning');
+    if (basic < (gross * 0.5)) {
+        warningDiv.classList.remove('hidden');
+    } else {
+        warningDiv.classList.add('hidden');
+    }
+}
+
+// Calculate on page load
+calculateGross();
+</script>
+{% endblock %}
+
+{% endblock %}
